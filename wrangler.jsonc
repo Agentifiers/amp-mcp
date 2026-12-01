@@ -1,0 +1,35 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// amp-mcp: an MCP server for one Amp user, speaking Amp's CLI protocol upstream.
+	"name": "amp-mcp",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-11-30",
+	// global_fetch_strictly_public keeps CIMD client-document fetches off private addresses.
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"workers_dev": true,
+	"observability": { "enabled": true },
+	"durable_objects": {
+		"bindings": [
+			{ "name": "ACCOUNT", "class_name": "Account" },
+			{ "name": "THREAD_SESSION", "class_name": "ThreadSession" }
+		]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Account", "ThreadSession"] }],
+	"kv_namespaces": [{ "binding": "OAUTH_KV" }],
+	"ratelimits": [
+		// Failed bearer checks per client IP.
+		{ "name": "BEARER_LIMITER", "namespace_id": "52101", "simple": { "limit": 60, "period": 60 } }
+	],
+	"triggers": { "crons": ["17 9 * * *"] },
+	"vars": {
+		"AMP_URL": "https://ampcode.com",
+		// This Worker's public origin. The MCP resource is PUBLIC_URL + "/mcp".
+		"PUBLIC_URL": "https://amp-mcp.cinematic-software.workers.dev",
+		// Comma-separated. Entries are a client_id host (CIMD), an exact redirect URI, or "loopback".
+		"ALLOWED_CLIENTS": "claude.ai,https://claude.ai/api/mcp/auth_callback,loopback",
+		// Comma-separated tool groups to serve, or "all".
+		"TOOLSETS": "all"
+	}
+	// Secrets (wrangler secret put): AMP_PAT, RIVET_PK, MCP_TOKEN, OWNER_PASSPHRASE.
+	// Optional secrets: MCP_TOKEN_NEXT, GITHUB_TOKEN, AMP_M2M_CLIENT_ID, AMP_M2M_CLIENT_SECRET, ALERT_WEBHOOK_URL.
+}
