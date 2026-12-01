@@ -19,7 +19,8 @@ export function rivetProtocols(encoding: "bare" | "json", params: unknown): stri
  * Rivet JSON answers 500 for an integer argument of 2^32 (amp-android probe-json-int).
  */
 export function rivetJson(value: unknown): string {
-	const marker = "\u0000rivet-num:";
+	// Plain ASCII: JSON.stringify would escape a control character, and the regex would then miss it.
+	const marker = "~rivet-num~:";
 	const text = JSON.stringify(value, (_k, v) => (typeof v === "number" && Number.isInteger(v) && Math.abs(v) >= 2 ** 31 ? `${marker}${v}` : v));
 	return text.replace(new RegExp(`"${marker}(-?\\d+)"`, "g"), "$1.0");
 }
