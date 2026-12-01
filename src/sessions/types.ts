@@ -23,11 +23,12 @@ export type Gate = {
 	raw: unknown;
 };
 
-export type GateAnswer =
-	| { kind: "approve" }
-	| { kind: "reject"; feedback: string }
-	| { kind: "result"; value: unknown }
-	| { kind: "cancel" };
+/**
+ * `approve` answers "Allow Once". `reject` answers "Reject with feedback", then the follow-up `ui.input` with the
+ * feedback (W5). `result` answers any gate with a raw value: an option string for `ui.select`, a boolean for
+ * `ui.confirm`, a string for `ui.input`. "Allow All…" values are refused, never sent.
+ */
+export type GateAnswer = { kind: "approve" } | { kind: "reject"; feedback: string } | { kind: "result"; value: unknown };
 
 /** The thread's current state, built from the connect burst after `client_resume` at the current version. */
 export type ThreadState = {
