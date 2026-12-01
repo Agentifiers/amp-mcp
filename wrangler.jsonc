@@ -25,8 +25,9 @@
 		"AMP_URL": "https://ampcode.com",
 		// This Worker's public origin. The MCP resource is PUBLIC_URL + "/mcp".
 		"PUBLIC_URL": "https://amp-mcp.cinematic-software.workers.dev",
-		// Comma-separated. Entries are a client_id host (CIMD), an exact redirect URI, or "loopback".
-		"ALLOWED_CLIENTS": "claude.ai,https://claude.ai/api/mcp/auth_callback,loopback",
+		// Comma-separated. Entries are a client_id host (CIMD), an exact redirect URI, an https prefix ending in "/*",
+		// or "loopback". Claude.ai, Grok Bot (Cursor's web callback), and grok.com custom connectors.
+		"ALLOWED_CLIENTS": "claude.ai,https://claude.ai/api/mcp/auth_callback,https://cursor.com/agents/mcp/oauth/callback,https://grok.com/*,loopback",
 		// Comma-separated tool groups to serve, or "all".
 		"TOOLSETS": "all"
 	}

@@ -264,4 +264,22 @@ describe("authorize", () => {
 		expect(refused.res.status).toBe(403);
 		expect(refused.handle).toBeUndefined();
 	});
+
+	it("allows Grok Bot's and grok.com's callbacks and refuses look-alike hosts", async () => {
+		const register = async (redirect: string) => {
+			const res = await fetchWorker("/oauth/register", {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify({ client_name: "Grok", redirect_uris: [redirect], token_endpoint_auth_method: "none" }),
+			});
+			expect(res.status).toBe(201);
+			return ((await res.json()) as any).client_id as string;
+		};
+		for (const ok of ["https://cursor.com/agents/mcp/oauth/callback", "https://grok.com/connectors/oauth/callback"]) {
+			expect((await getConsent(await register(ok), ok)).res.status).toBe(200);
+		}
+		for (const bad of ["https://grok.com.evil.example/cb", "https://cursor.com/agents/mcp/oauth/callback/x"]) {
+			expect((await getConsent(await register(bad), bad)).res.status).toBe(403);
+		}
+	});
 });

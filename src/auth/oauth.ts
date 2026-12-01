@@ -59,7 +59,10 @@ function cimdHost(clientId: string): string | undefined {
 	}
 }
 
-/** ALLOWED_CLIENTS entries: a bare host (CIMD client_id host), an exact `https://` redirect URI, or `loopback`. */
+/**
+ * ALLOWED_CLIENTS entries: a bare host (CIMD client_id host), an exact `https://` redirect URI, an `https://` prefix
+ * ending in `/*` (any redirect URI under that path, for clients whose callback path is undocumented), or `loopback`.
+ */
 function isAllowedClient(env: Env, request: Pick<AuthRequest, "clientId" | "redirectUri">): boolean {
 	const entries = (env.ALLOWED_CLIENTS ?? "")
 		.split(",")
@@ -69,6 +72,9 @@ function isAllowedClient(env: Env, request: Pick<AuthRequest, "clientId" | "redi
 	for (const entry of entries) {
 		if (entry === "loopback") {
 			if (isLoopbackRedirect(request.redirectUri)) return true;
+		} else if (entry.startsWith("https://") && entry.endsWith("/*")) {
+			// The prefix keeps its trailing slash, so https://grok.com/* never matches https://grok.com.evil.example/.
+			if (request.redirectUri.startsWith(entry.slice(0, -1))) return true;
 		} else if (entry.startsWith("https://")) {
 			if (request.redirectUri === entry) return true;
 		} else if (host && host === entry.toLowerCase()) {
