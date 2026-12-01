@@ -25,7 +25,7 @@ Requires Node 24+ and a Cloudflare account.
 
 ```sh
 npm ci
-npx wrangler kv namespace create OAUTH_KV   # put the id into wrangler.jsonc kv_namespaces
+npx wrangler kv namespace create amp-mcp-oauth   # for a new account: put the id into wrangler.jsonc kv_namespaces
 ```
 
 Set `PUBLIC_URL` in `wrangler.jsonc` to the Worker's origin, then set the secrets. Each command prompts for the value; never paste secrets into a chat or a file in the repo.

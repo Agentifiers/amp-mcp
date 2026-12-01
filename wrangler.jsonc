@@ -15,7 +15,7 @@
 		]
 	},
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Account", "ThreadSession"] }],
-	"kv_namespaces": [{ "binding": "OAUTH_KV" }],
+	"kv_namespaces": [{ "binding": "OAUTH_KV", "id": "9ce1f59b6d6a4545b8970a1a8aab370e" }],
 	"ratelimits": [
 		// Failed bearer checks per client IP.
 		{ "name": "BEARER_LIMITER", "namespace_id": "52101", "simple": { "limit": 60, "period": 60 } }
