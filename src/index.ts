@@ -12,6 +12,7 @@ import { gateTools } from "./tools/gates";
 import { mediaTools } from "./tools/media";
 import { oauthTools } from "./tools/oauth";
 import { repoTools } from "./tools/repo";
+import { resourceTools } from "./tools/resources";
 import { threadTools } from "./tools/threads";
 import { waitTools } from "./tools/wait";
 import { workspaceTools } from "./tools/workspace";
@@ -31,6 +32,7 @@ export const TOOL_GROUPS: Record<string, ToolGroup> = {
 	repo: repoTools,
 	oauth: oauthTools,
 	escape: escapeTools,
+	resources: resourceTools,
 };
 
 export type Props = { sub: "ben"; via: "oauth" | "static" };

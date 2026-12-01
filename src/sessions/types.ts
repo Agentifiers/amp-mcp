@@ -105,7 +105,13 @@ export type AccountEvent = {
 	detail?: unknown;
 };
 
-export type WaitInput = { threadIds?: string[]; until: "idle" | "gate" | "any"; timeoutSeconds: number };
+export type WaitInput = {
+	threadIds?: string[];
+	until: "idle" | "gate" | "any";
+	timeoutSeconds: number;
+	/** Epoch ms. For `idle`, only a turn that ended at or after this counts (pass amp_send's `sentAt`). */
+	sinceMs?: number;
+};
 export type WaitOutput = { timedOut: boolean; matched: ThreadStatus[]; statuses: ThreadStatus[] };
 
 /**
