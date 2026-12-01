@@ -1,0 +1,12 @@
+{
+	// W1 spike: can a Durable Object hold Amp's Rivet actor sockets?
+	"name": "amp-mcp-w1-socket",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-11-30",
+	"durable_objects": {
+		"bindings": [{ "name": "PROBE", "class_name": "Probe" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Probe"] }],
+	"vars": { "AMP_URL": "https://ampcode.com" }
+	// Secrets: AMP_PAT, RIVET_PK, SPIKE_TOKEN (wrangler secret put, or .dev.vars locally)
+}

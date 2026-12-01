@@ -1,0 +1,10 @@
+token shape: CLI access token (user key)
+v2 GET /api/v2/actor                                                               401
+v2 GET /api/v2/user/threads?limit=1                                                401
+v2 GET /api/v2/workspace/projects                                                  401
+v2 GET /api/v2/workspace/projects/20ae9ffa-ff27-4d0a-af14-7d8c08ad3a1f/repository/contents 401
+v2 GET /api/v2/workspace/projects/20ae9ffa-ff27-4d0a-af14-7d8c08ad3a1f/repository/paths/search?query=README 401
+internal readRepository resolve: {"ok":false,"code":"permission-denied","message":"Repository reads require the authenticated calling thread."}
+internal listRepositoryProjects: {"ok":false,"code":"permission-denied","message":"Repository discovery requires the authenticated calling thread."}
+internal getProject:             {"ok":true,"code":null,"message":null}
+internal listAccessibleProjects: {"ok":true,"code":null,"message":null}

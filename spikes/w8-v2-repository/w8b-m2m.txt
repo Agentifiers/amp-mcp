@@ -1,0 +1,12 @@
+token request resource=https://ampcode.com/api/v2: {"expires_in":3600,"token_type":"bearer","scope":"amp.api:projects:read amp.api:threads:delete amp.api:threads.contents:read amp.api:threads.meta:read amp.api:workspace.analytics:read amp.api:workspace.members:read amp.api:workspace.model-provider-keys:read amp.api:workspace.model-provider-keys:write amp.git:read"}
+claims: {"iss":"https://auth.ampcode.com","aud":"client_01JNSEYM3V0J5AXK4YXNXRXTGP","scope":"amp.api:projects:read amp.api:threads:delete amp.api:threads.contents:read amp.api:threads.meta:read amp.api:workspace.analytics:read amp.api:workspace.members:read amp.api:workspace.model-provider-keys:read amp.api:workspace.model-provider-keys:write amp.git:read","exp":1796151241,"sub":"client_01M8QFNKW83BX2YZRRQJWZ77VY","org_id":"org_01M8QFNKJFHDM4Q5EZR99CNVT7","workspace_id":null}
+GET /api/v2/actor 200 {"type":null,"scopes":null}
+GET /api/v2/workspace/projects 200
+projects listed: 11, repository fields: ["mode","url"]
+probing project 20ae9ffa-ff27-4d0a-af14-7d8c08ad3a1f: {"name":"amp-mcp","namespace":"cinematic-software","repository":{"mode":"github","url":"https://github.com/agentifiers/amp-mcp"}}
+404 /api/v2/workspace/projects/20ae9ffa-ff27-4d0a-af14-7d8c08ad3a1f/repository/contents?ref=HEAD bytes=32 keys=["error"] err="Repository not found"
+404 /api/v2/workspace/projects/20ae9ffa-ff27-4d0a-af14-7d8c08ad3a1f/repository/contents/README.md?ref=HEAD bytes=32 keys=["error"] err="Repository not found"
+404 /api/v2/workspace/projects/20ae9ffa-ff27-4d0a-af14-7d8c08ad3a1f/repository/paths/search?ref=HEAD&q=README bytes=32 keys=["error"] err="Repository not found"
+404 /api/v2/workspace/projects/20ae9ffa-ff27-4d0a-af14-7d8c08ad3a1f/repository/content/search?ref=HEAD&q=amp bytes=32 keys=["error"] err="Repository not found"
+404 /api/v2/workspace/projects/20ae9ffa-ff27-4d0a-af14-7d8c08ad3a1f/repository/commits/search?ref=HEAD&q=a bytes=32 keys=["error"] err="Repository not found"
+404 /api/v2/workspace/projects/20ae9ffa-ff27-4d0a-af14-7d8c08ad3a1f/repository/diff?ref=HEAD bytes=32 keys=["error"] err="Repository not found"

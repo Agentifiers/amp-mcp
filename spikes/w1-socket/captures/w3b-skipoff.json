@@ -1,0 +1,21 @@
+{
+  "label": "skipoff",
+  "threadId": "T-01a23038-b…",
+  "gapSeconds": 45,
+  "turnEnded": "complete:end_turn",
+  "turnEndedAt": 53.1,
+  "arrivals": [],
+  "cost": {
+    "title": "Exact response",
+    "totalCostUSD": 0.093,
+    "costBreakdown": {
+      "freeUSD": 0,
+      "paidUSD": 0,
+      "subscriptionUSD": 0.093
+    },
+    "coverage": "subscription",
+    "subscriptionPlan": "megawatt",
+    "usedModelProviderKey": false,
+    "costBreakdownURL": "https://ampcode.com/threads/T-01a23038-baca-7446-82e9-7624fde99e9c/usage"
+  }
+}
