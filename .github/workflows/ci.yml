@@ -13,6 +13,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx wrangler types --strict-vars=false --check
+      - run: npx wrangler types --strict-vars=false --env-file /dev/null --check
       - run: npm run typecheck
       - run: npm test
