@@ -5,7 +5,6 @@ import worker from "../src/index";
 import { mcp, mockFetch, ORIGIN, TOKEN } from "./helpers";
 
 const RESOURCE = `${ORIGIN}/mcp`;
-const PASSPHRASE = env.OWNER_PASSPHRASE;
 const CLAUDE_ID = "https://claude.ai/oauth/mcp-client-metadata";
 const CLAUDE_REDIRECT = "https://claude.ai/api/mcp/auth_callback";
 
@@ -159,7 +158,7 @@ describe("authorize", () => {
 		expect(consent.html).not.toContain("Claude <b>");
 		expect(consent.handle).toBeTruthy();
 
-		const approved = await postConsent(consent, { decision: "allow", passphrase: PASSPHRASE }, "198.51.100.10");
+		const approved = await postConsent(consent, { decision: "allow", token: TOKEN }, "198.51.100.10");
 		expect(approved.status).toBe(302);
 		const location = new URL(approved.headers.get("location")!);
 		expect(`${location.origin}${location.pathname}`).toBe(CLAUDE_REDIRECT);
@@ -208,27 +207,27 @@ describe("authorize", () => {
 		expect(consent.res.headers.getSetCookie()).toEqual([]);
 	});
 
-	it("re-renders on a wrong passphrase and locks the IP out after 5 failures", async () => {
+	it("re-renders on a wrong token and locks the IP out after 5 failures", async () => {
 		serveCimd({ [CLAUDE_ID]: { redirect: CLAUDE_REDIRECT, name: "Claude" } });
 		const ip = "198.51.100.66";
 		let consent = await getConsent(CLAUDE_ID, CLAUDE_REDIRECT, ip);
 		for (let i = 0; i < 5; i++) {
-			const res = await postConsent(consent, { decision: "allow", passphrase: "wrong" }, ip);
+			const res = await postConsent(consent, { decision: "allow", token: "wrong" }, ip);
 			expect(res.status).toBe(401);
 			const html = await res.text();
-			expect(html).toContain("Wrong passphrase");
+			expect(html).toContain("Wrong token");
 			const handle = /name="handle" value="([^"]+)"/.exec(html)?.[1];
 			expect(handle).toBeTruthy();
 			expect(handle).not.toBe(consent.handle);
 			consent = { ...consent, handle, cookie: cookiesFrom(res) };
 		}
-		const locked = await postConsent(consent, { decision: "allow", passphrase: PASSPHRASE }, ip);
+		const locked = await postConsent(consent, { decision: "allow", token: TOKEN }, ip);
 		expect(locked.status).toBe(429);
 		expect(locked.headers.get("location")).toBeNull();
 
 		// Another IP is still allowed.
 		const other = await getConsent(CLAUDE_ID, CLAUDE_REDIRECT, "198.51.100.67");
-		const ok = await postConsent(other, { decision: "allow", passphrase: PASSPHRASE }, "198.51.100.67");
+		const ok = await postConsent(other, { decision: "allow", token: TOKEN }, "198.51.100.67");
 		expect(ok.status).toBe(302);
 		expect(new URL(ok.headers.get("location")!).searchParams.get("code")).toBeTruthy();
 	});
@@ -275,7 +274,7 @@ describe("authorize", () => {
 			expect(res.status).toBe(201);
 			return ((await res.json()) as any).client_id as string;
 		};
-		for (const ok of ["https://cursor.com/agents/mcp/oauth/callback", "https://grok.com/connectors/oauth/callback"]) {
+		for (const ok of ["https://cursor.com/agents/mcp/oauth/callback", "https://www.cursor.com/agents/mcp/oauth/callback", "https://grok.com/connectors/oauth/callback"]) {
 			expect((await getConsent(await register(ok), ok)).res.status).toBe(200);
 		}
 		for (const bad of ["https://grok.com.evil.example/cb", "https://cursor.com/agents/mcp/oauth/callback/x"]) {

@@ -84,7 +84,7 @@ function isAllowedClient(env: Env, request: Pick<AuthRequest, "clientId" | "redi
 	return false;
 }
 
-// --- Brute-force limits on the passphrase -----------------------------------------------------------------------
+// --- Brute-force limits on the consent-page token -----------------------------------------------------------------------
 
 const FAIL_PREFIX = "amp-mcp:authfail:";
 const IP_WINDOW_SECONDS = 600;
@@ -153,7 +153,7 @@ ${loopback}
 ${error ? `<p role="alert"><strong>${escape(error)}</strong></p>` : ""}
 <form method="post">
 <input type="hidden" name="handle" value="${escape(handle)}">
-<label>Passphrase <input type="password" name="passphrase" autocomplete="current-password"></label>
+<label>MCP token <input type="password" name="token" autocomplete="current-password"></label>
 <p><button name="decision" value="allow">Allow</button> <button name="decision" value="deny">Deny</button></p>
 </form>`,
 		error ? 401 : 200,
@@ -189,14 +189,16 @@ async function postAuthorize(request: Request, env: AuthEnv): Promise<Response> 
 		return new Response(null, { status: 302, headers: denied.headers });
 	}
 	const ip = clientIP(request);
-	if (await isLockedOut(env, ip)) return errorPage("Too many wrong passphrases. Try again later.", 429);
-	if (!(await secretEquals(String(form.get("passphrase") ?? ""), env.OWNER_PASSPHRASE))) {
+	if (await isLockedOut(env, ip)) return errorPage("Too many wrong tokens. Try again later.", 429);
+	const given = String(form.get("token") ?? "");
+	// The consent page takes the same MCP_TOKEN (or MCP_TOKEN_NEXT) that header clients send; there is no second secret.
+	if (!((await secretEquals(given, env.MCP_TOKEN)) || (await secretEquals(given, env.MCP_TOKEN_NEXT)))) {
 		await recordFailure(env, ip);
-		console.log(`amp-mcp: wrong passphrase on /authorize from ${ip}`);
+		console.log(`amp-mcp: wrong token on /authorize from ${ip}`);
 		// Opening the transaction consumes the handle, so show a fresh consent page for the same stored request.
 		const stale = await oauth.approveConsent(request, handle);
 		if (!isAllowedClient(env, stale.request)) return refusalPage();
-		return renderConsent(oauth, stale.request, "Wrong passphrase.", stale.headers);
+		return renderConsent(oauth, stale.request, "Wrong token.", stale.headers);
 	}
 	const approved = await oauth.approveConsent(request, handle, { scope: [...SCOPES] });
 	if (!isAllowedClient(env, approved.request)) return refusalPage();

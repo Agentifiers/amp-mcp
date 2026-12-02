@@ -27,10 +27,10 @@
 		"PUBLIC_URL": "https://amp-mcp.cinematic-software.workers.dev",
 		// Comma-separated. Entries are a client_id host (CIMD), an exact redirect URI, an https prefix ending in "/*",
 		// or "loopback". Claude.ai, Grok Bot (Cursor's web callback), and grok.com custom connectors.
-		"ALLOWED_CLIENTS": "claude.ai,https://claude.ai/api/mcp/auth_callback,https://cursor.com/agents/mcp/oauth/callback,https://grok.com/*,loopback",
+		"ALLOWED_CLIENTS": "claude.ai,https://claude.ai/api/mcp/auth_callback,https://cursor.com/agents/mcp/oauth/callback,https://www.cursor.com/agents/mcp/oauth/callback,https://grok.com/*,loopback",
 		// Comma-separated tool groups to serve, or "all".
 		"TOOLSETS": "all"
 	}
-	// Secrets (wrangler secret put): AMP_PAT, RIVET_PK, MCP_TOKEN, OWNER_PASSPHRASE.
+	// Secrets (wrangler secret put): AMP_PAT, RIVET_PK, MCP_TOKEN.
 	// Optional secrets: MCP_TOKEN_NEXT, GITHUB_TOKEN, AMP_M2M_CLIENT_ID, AMP_M2M_CLIENT_SECRET, ALERT_WEBHOOK_URL.
 }

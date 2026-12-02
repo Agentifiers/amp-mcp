@@ -4,12 +4,10 @@ interface AmpMcpSecrets {
 	AMP_PAT: string;
 	/** Rivet publishable token from the Amp CLI binary (pk_…). */
 	RIVET_PK: string;
-	/** Static bearer token for MCP clients that can send a header. */
+	/** Static bearer token for header clients, also typed on the /authorize consent page to approve an OAuth client. */
 	MCP_TOKEN: string;
 	/** Accepted alongside MCP_TOKEN during a rotation. */
 	MCP_TOKEN_NEXT?: string;
-	/** Typed on the /authorize consent page to approve an OAuth client. */
-	OWNER_PASSPHRASE: string;
 	/** Fine-grained read-only GitHub token for amp_repo. */
 	GITHUB_TOKEN?: string;
 	/** Optional M2M app for Amp's public v2 API. */

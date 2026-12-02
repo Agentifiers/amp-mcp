@@ -10,7 +10,7 @@ An MCP server on Cloudflare Workers that gives one person, Ben, full control of 
 | Piece | Role |
 | --- | --- |
 | `src/index.ts` | `OAuthProvider` around `createMcpHandler`. `/mcp` is the MCP endpoint. Everything else is the OAuth server and the `/authorize` consent page. |
-| `src/auth/` | One-user OAuth (CIMD and DCR) approved with `OWNER_PASSPHRASE` and an `ALLOWED_CLIENTS` allowlist, plus the static `MCP_TOKEN` bearer. |
+| `src/auth/` | One-user OAuth (CIMD and DCR) approved by typing `MCP_TOKEN` on the consent page and an `ALLOWED_CLIENTS` allowlist, plus the static `MCP_TOKEN` bearer. |
 | `src/amp.ts` | Amp HTTP: internal RPC, actor credentials, the socketless send (`/request/rpc`), user actor actions, attachments. |
 | `src/rivet.ts` | Rivet gateway URLs and subprotocols, frame parsing, relay frames, the `N.0` integer rule. |
 | `src/sessions/thread-session.ts` | `ThreadSession` Durable Object, one per thread. Opens the thread socket for one call and closes it before returning. |
@@ -35,7 +35,6 @@ Set `PUBLIC_URL` in `wrangler.jsonc` to the Worker's origin, then set the secret
 | `AMP_PAT` | Amp CLI access key (`sgamp_user_…`) from Amp Settings → Security |
 | `RIVET_PK` | Rivet publishable key from the Amp CLI binary (command below) |
 | `MCP_TOKEN` | `openssl rand -base64 32 \| tr '+/' '-_' \| tr -d '='` |
-| `OWNER_PASSPHRASE` | 24+ characters from a password manager |
 | `GITHUB_TOKEN` | Optional. Fine-grained, read-only Contents and Metadata, for `amp_repo` |
 | `AMP_M2M_CLIENT_ID`, `AMP_M2M_CLIENT_SECRET` | Optional. Workspace M2M app for the v2 API |
 | `ALERT_WEBHOOK_URL` | Optional. Receives turn-ended, needs-you, and drift alerts as JSON POSTs |
@@ -49,7 +48,7 @@ npx wrangler deploy
 
 ## Connect a client
 
-Claude.ai: Settings → Connectors → Add custom connector, URL `<PUBLIC_URL>/mcp`. Claude opens the consent page; type the passphrase.
+Claude.ai: Settings → Connectors → Add custom connector, URL `<PUBLIC_URL>/mcp`. Claude opens the consent page; paste `MCP_TOKEN` there.
 
 Amp and Claude Code, with the static token:
 
