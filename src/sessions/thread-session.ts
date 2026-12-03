@@ -569,7 +569,8 @@ export class ThreadSession extends DurableObject<Env> implements ThreadSessionAp
 				const a = nonce.slice(0, 8);
 				const b = nonce.slice(8, 16);
 				// The format strings hold %s, so the echoed input line never contains AMP-<a>-<b>-END.
-				relay.input(`printf 'AMP-%s-%s-START\\n' ${a} ${b}; ${command}; printf '\\nAMP-%s-%s-END-%d\\n' ${a} ${b} $?\r`);
+				// No pager: a PTY makes git and friends open one, which hangs or errors in a non-interactive call.
+				relay.input(`export PAGER=cat GIT_PAGER=cat; printf 'AMP-%s-%s-START\\n' ${a} ${b}; ${command}; printf '\\nAMP-%s-%s-END-%d\\n' ${a} ${b} $?\r`);
 				const finished = await conn.until(() => raw.includes(`${b}-END-`) && parseExecOutput(raw, a, b).done, timeout);
 				const parsed = parseExecOutput(raw, a, b);
 				if (!finished || !parsed.done) {

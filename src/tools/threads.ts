@@ -524,6 +524,14 @@ export const threadTools: ToolGroup = (server, ctx) => {
 						status: es.status ?? null,
 						message: es.message ?? null,
 						reasonCode: details.reasonCode ?? null,
+						// While an orb starts, `message` can show a transient host error; stage and operation show real progress.
+						...(isRecord(details.executionEnvironment)
+							? {
+									stage: details.executionEnvironment.stage ?? null,
+									operation: details.executionEnvironment.operation ?? null,
+									provider: details.executionEnvironment.provider ?? null,
+								}
+							: {}),
 						billingActions: actions,
 						agentState: s.agentState ?? null,
 					});

@@ -325,8 +325,9 @@ describe("exec", () => {
 		expect(open.params.channelId).toMatch(/^relay-[0-9a-f-]{36}$/);
 		// The open control goes as JSON; after the actor's first binary frame everything goes binary.
 		expect(log[0]).toBe("json:open");
-		expect(log.slice(1)).toEqual(["bin:printf 'AMP-", "bin:exit\r", "close:relay-"]);
+		expect(log.slice(1)).toEqual(["bin:export PAGER", "bin:exit\r", "close:relay-"]);
 		const typed = new TextDecoder().decode(sock.frames.find((f) => f.relay?.binary)!.relay!.payload);
+		expect(typed).toMatch(/^export PAGER=cat GIT_PAGER=cat; printf/);
 		expect(typed).toMatch(/; make test; printf '\\nAMP-%s-%s-END-%d\\n' \w+ \w+ \$\?\r$/);
 		await gw.expectAllClosed();
 	});
