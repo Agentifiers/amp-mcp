@@ -190,7 +190,7 @@ async function postAuthorize(request: Request, env: AuthEnv): Promise<Response> 
 	}
 	const ip = clientIP(request);
 	if (await isLockedOut(env, ip)) return errorPage("Too many wrong tokens. Try again later.", 429);
-	const given = String(form.get("token") ?? "");
+	const given = String(form.get("token") ?? "").trim();
 	// The consent page takes the same MCP_TOKEN (or MCP_TOKEN_NEXT) that header clients send; there is no second secret.
 	if (!((await secretEquals(given, env.MCP_TOKEN)) || (await secretEquals(given, env.MCP_TOKEN_NEXT)))) {
 		await recordFailure(env, ip);

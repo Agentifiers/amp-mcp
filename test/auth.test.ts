@@ -158,7 +158,7 @@ describe("authorize", () => {
 		expect(consent.html).not.toContain("Claude <b>");
 		expect(consent.handle).toBeTruthy();
 
-		const approved = await postConsent(consent, { decision: "allow", token: TOKEN }, "198.51.100.10");
+		const approved = await postConsent(consent, { decision: "allow", token: ` ${TOKEN}\n` }, "198.51.100.10");
 		expect(approved.status).toBe(302);
 		const location = new URL(approved.headers.get("location")!);
 		expect(`${location.origin}${location.pathname}`).toBe(CLAUDE_REDIRECT);
