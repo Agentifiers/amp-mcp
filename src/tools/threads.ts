@@ -377,7 +377,7 @@ export const threadTools: ToolGroup = (server, ctx) => {
 				json(
 					await rpc(args.threadId, "client_edit_message", {
 						messageId: args.messageId,
-						editId: crypto.randomUUID(),
+						editId: newMessageId("E-"),
 						replacementMessageId: newMessageId(),
 						content: [{ type: "text", text: args.text }],
 					}),
@@ -441,19 +441,14 @@ export const threadTools: ToolGroup = (server, ctx) => {
 		"amp_mark_read",
 		{
 			title: "Mark read or unread",
-			description: "Marks a thread read (up to its last assistant message) or, with unread:true, unread.",
+			description: "Marks a thread read or, with unread:true, unread (hasUnreadMessages in amp_list_threads).",
 			inputSchema: z.object({ threadId, unread: z.boolean().optional() }),
 			annotations: IDEMPOTENT_WRITE,
 		},
 		async (args) =>
-			run(ctx, "amp_mark_read", args.threadId, async () => {
-				if (args.unread) return json(await rpc(args.threadId, "client_mark_thread_unread"));
-				const tail = messagesOf(await internal(ctx.amp, "getThreadTail", { thread: args.threadId, limit: 10 }));
-				const last = tail.filter((m) => m.role === "assistant").at(-1);
-				const messageId = last?.protocolMessageID ?? last?.id;
-				if (typeof messageId !== "string") return text("No assistant message in the last 10 messages; nothing to mark read.");
-				return json({ messageId, ...(await rpc(args.threadId, "client_mark_message_read", { messageId })) });
-			}),
+			run(ctx, "amp_mark_read", args.threadId, async () =>
+				json(await internal(ctx.amp, args.unread ? "markThreadUnread" : "markThreadRead", { threadID: args.threadId })),
+			),
 	);
 
 	server.registerTool(
@@ -471,7 +466,7 @@ export const threadTools: ToolGroup = (server, ctx) => {
 		"amp_share_thread",
 		{
 			title: "Open or close thread link",
-			description: "Opens the thread to anyone with the link for ttlSeconds (300 to 604800), or closes it with ttlSeconds null (client_set_thread_open, unverified).",
+			description: "Opens the thread to anyone with the link for ttlSeconds (300 to 604800), or closes it with ttlSeconds null (client_set_thread_open).",
 			inputSchema: z.object({ threadId, ttlSeconds: z.number().int().min(300).max(604800).nullable() }),
 			annotations: IDEMPOTENT_WRITE,
 		},
@@ -485,14 +480,22 @@ export const threadTools: ToolGroup = (server, ctx) => {
 		"amp_comment",
 		{
 			title: "Comment on a message",
-			description: "Adds a comment anchored to one message (client_add_thread_comment). Unverified against live Amp: check the thread on the web after the first use.",
-			inputSchema: z.object({ threadId, anchorMessageId: z.string().describe("M-… id from amp_read_thread"), text: z.string().min(1).max(10000) }),
+			description:
+				"Adds a discussion comment anchored to one message (client_add_discussion_comment). It shows in the thread's comment rail and does not reach the agent unless sendToThread is true.",
+			inputSchema: z.object({
+				threadId,
+				anchorMessageId: z.string().describe("M-… id from amp_read_thread"),
+				text: z.string().min(1).max(10000),
+				sendToThread: z.boolean().optional(),
+			}),
 			annotations: WRITE,
 		},
 		async (args) =>
-			run(ctx, "amp_comment", args.threadId, async () =>
-				json(await rpc(args.threadId, "client_add_thread_comment", { commentId: crypto.randomUUID(), anchorMessageId: args.anchorMessageId, content: args.text, selection: null })),
-			),
+			run(ctx, "amp_comment", args.threadId, async () => {
+				const commentId = `C-${crypto.randomUUID()}`;
+				const params = { commentId, anchorMessageId: args.anchorMessageId, anchorTextIndex: 0, content: args.text, sendToThread: args.sendToThread };
+				return json({ commentId, ...(await rpc(args.threadId, "client_add_discussion_comment", params)) });
+			}),
 	);
 
 	server.registerTool(

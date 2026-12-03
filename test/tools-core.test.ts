@@ -140,6 +140,18 @@ describe("amp_update_thread", () => {
 	});
 });
 
+describe("amp_mark_read", () => {
+	it("marks read and unread with the internal markThreadRead/markThreadUnread methods, not the thread socket", async () => {
+		const m = mock(ampInternal({ markThreadRead: () => ({}), markThreadUnread: () => ({}) }));
+		expect((await callTool("amp_mark_read", { threadId: A, unread: true })).isError).toBe(false);
+		expect((await callTool("amp_mark_read", { threadId: A })).isError).toBe(false);
+		expect(m.calls.map((c) => c.body)).toEqual([
+			{ method: "markThreadUnread", params: { threadID: A } },
+			{ method: "markThreadRead", params: { threadID: A } },
+		]);
+	});
+});
+
 describe("amp_http", () => {
 	it("refuses a path outside /api/ and /user-content/ without fetching", async () => {
 		const m = mock();

@@ -103,9 +103,9 @@ export async function userAction<T = unknown>(env: AmpEnv, name: string, args: u
 }
 
 const B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-/** A client message ID in Amp's shape. Resending the same ID is deduped (S16). */
-export function newMessageId(): string {
-	return "M-" + Array.from(crypto.getRandomValues(new Uint8Array(22)), (b) => B62[b % 62]).join("");
+/** A client ID in Amp's shape: a prefix and 22 base62 characters. "M-" message IDs dedupe on resend (S16); edits use "E-". */
+export function newMessageId(prefix: "M-" | "E-" = "M-"): string {
+	return prefix + Array.from(crypto.getRandomValues(new Uint8Array(22)), (b) => B62[b % 62]).join("");
 }
 
 /** Derives a stable message ID from a caller's idempotency key, so retries of one send dedupe. */

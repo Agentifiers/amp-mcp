@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it } from "vitest";
 import { parseExecOutput, type ThreadSession } from "../src/sessions/thread-session";
+import { callTool } from "./helpers";
 import { APPROVAL_OPTIONS, burst, fakeGateway, NO_RESPONSE, rejection, threadActor, uiRequest, type FakeGateway, type FakeSocket } from "./fake-gateway";
 
 let gw: FakeGateway | undefined;
@@ -181,6 +182,30 @@ describe("rpc", () => {
 		expect(spawn.params.executorDemand).toBe("optional");
 		expect(spawn.params.executor).toBeUndefined();
 		expect(typeof spawn.params.requestId).toBe("string");
+		await gw.expectAllClosed();
+	});
+});
+
+describe("amp_edit_message", () => {
+	it("sends an E- editId and a fresh M- replacementMessageId, which Amp's schema requires", async () => {
+		const id22 = /^[0-9A-Za-z]{22}$/;
+		gw = fakeGateway({
+			thread: threadActor({
+				onRequest: {
+					client_edit_message: (p) => {
+						if (!(p.editId.startsWith("E-") && id22.test(p.editId.slice(2)))) throw { code: -32602, message: "Invalid method params" };
+						return { ok: true };
+					},
+				},
+			}),
+		});
+		const threadId = `T-test-edit-${Date.now()}`;
+		const r = await callTool("amp_edit_message", { threadId, messageId: "M-cmjUIuE9u1Kp9OBsZihVUW", text: "Reply with exactly: EDITED" });
+		expect(r.isError).toBe(false);
+		const sent = gw.threadSockets(threadId)[0]!.clientFrames().find((f) => f.method === "client_edit_message")!.params;
+		expect(sent.messageId).toBe("M-cmjUIuE9u1Kp9OBsZihVUW");
+		expect(sent.replacementMessageId).toMatch(/^M-[0-9A-Za-z]{22}$/);
+		expect(sent.content).toEqual([{ type: "text", text: "Reply with exactly: EDITED" }]);
 		await gw.expectAllClosed();
 	});
 });
