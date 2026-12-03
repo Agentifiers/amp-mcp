@@ -63,7 +63,7 @@ export const gateTools: ToolGroup = (server, ctx) => {
 				threadId: z.string(),
 				gateId: z.string(),
 				approve: z.boolean().optional().describe("true: allow this one tool call"),
-				rejectFeedback: z.string().min(1).optional().describe("Reject the tool call and tell the agent why"),
+				rejectFeedback: z.string().min(1).optional().describe("Reject the tool call and tell the agent why. A plugin approval shown as a confirm (method ui.confirm) takes no text: it is declined and the plugin writes the message the agent sees."),
 				result: z.union([z.string(), z.boolean()]).optional().describe("Raw answer for a question or dialog"),
 			}),
 			annotations: WRITE,

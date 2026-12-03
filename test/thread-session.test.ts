@@ -222,6 +222,25 @@ describe("answerGate", () => {
 		await gw.expectAllClosed();
 	});
 
+	it("answers a plugin's ui.confirm approval with true to approve and false to reject", async () => {
+		// Shape seen live from a tool.call plugin calling ctx.ui.confirm({title:"Approval Required"}).
+		const confirm = uiRequest({ requestId: "p-c-2", method: "ui.confirm", message: "Run: echo hi", toolUseId: "TU-c" });
+		for (const [answer, expected] of [[{ kind: "approve" }, true], [{ kind: "reject", feedback: "no" }, false]] as const) {
+			gw = fakeGateway({
+				thread: threadActor({
+					burst: [burst.snapshot([confirm], false)],
+					onNotify: { executor_plugin_message: (p, sock) => sock.later(5, () => sock.plugin("plugin.ui.request_settled", { request: { ...confirm, status: "responded", response: p.message.params.result } })) },
+				}),
+			});
+			const { threadId, stub } = session();
+			expect(await stub.answerGate(threadId, "p-c-2", answer)).toEqual({ settled: true });
+			const sent = notifications(gw.threadSockets(threadId)[0]!, "executor_plugin_message");
+			expect(sent.map((f: any) => f.params.message.params.result)).toEqual([expected]);
+			await gw.expectAllClosed();
+			gw.restore();
+		}
+	});
+
 	it("reject answers Reject with feedback, then the follow-up ui.input for the same invocation with the feedback", async () => {
 		const other = uiRequest({ requestId: "p-9-8", method: "ui.input", title: "Unrelated", toolUseId: "TU-other" });
 		const follow = uiRequest({ requestId: "p-9-7", method: "ui.input", title: "Tell Amp what to do differently", toolUseId: "TU-abc" });

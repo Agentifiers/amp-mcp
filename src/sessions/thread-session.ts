@@ -524,7 +524,8 @@ export class ThreadSession extends DurableObject<Env> implements ThreadSessionAp
 			if (answer.kind === "approve") {
 				if (gate.kind !== "approval") throw new Error(`gate ${gateId} is a ${gate.kind} (${gate.method}), not a tool approval; answer it with kind "result"`);
 				const s = settled(gateId);
-				respond(gateId, "Allow Once");
+				// The built-in permissions dialog is a ui.select ("Allow Once"); a plugin's approval can be a ui.confirm (true).
+				respond(gateId, gate.method === "ui.confirm" ? true : "Allow Once");
 				return { settled: (await s) === true };
 			}
 			if (answer.kind === "result") {
@@ -534,6 +535,12 @@ export class ThreadSession extends DurableObject<Env> implements ThreadSessionAp
 			}
 			// reject: "Reject with feedback", then the follow-up ui.input with the same invocation id carries the feedback (W5).
 			if (gate.kind !== "approval") throw new Error(`gate ${gateId} is a ${gate.kind}, not a tool approval; answer it with kind "result"`);
+			if (gate.method === "ui.confirm") {
+				// A confirm has no feedback field: decline it. The plugin decides what the agent sees.
+				const s = settled(gateId);
+				respond(gateId, false);
+				return { settled: (await s) === true };
+			}
 			const s = settled(gateId);
 			const follow = conn.waitFor((ev) => {
 				const r = ev.type === "plugin_message" ? pluginEvent(ev, "plugin.ui.request_added") : undefined;
